@@ -1,7 +1,7 @@
 """
 main.py
 
-Main entry point for Cyber Risk Simulator.
+Cyber Risk Simulator entry point.
 """
 
 
@@ -11,141 +11,133 @@ from Authentication.register import register
 
 from Authentication.login import login
 
-from Dashboard.dashboard import show_dashboard
+from Organisation.organisation import collect_organisation_details
 
+from Organisation.hardware_inventory import collect_hardware_inventory
 
-def display_title():
+from Organisation.software_inventory import collect_software_inventory
 
-    print("\n" + "=" * 70)
-    print("              CYBER RISK SIMULATOR")
-    print("=" * 70)
+from Questionnaire.security_questions import ask_security_questions
+
+from Questionnaire.responses import (
+    create_assessment_data,
+    display_assessment_summary
+)
+
+from Risk_engine.threat_identifier import identify_main_threat
+
+from Simulations.simulator import run_simulation
 
 
 
 def main():
 
 
-    try:
+    # Create database
 
-        # Initialise database
-
-        create_database()
-
-
-    except Exception as error:
-
-
-        print(
-            "\nDatabase startup failed."
-        )
-
-        print(error)
-
-        return
-
-
-
-    display_title()
+    create_database()
 
 
 
     while True:
 
 
+        print("\n")
+        print("=" * 50)
+        print("       CYBER RISK SIMULATOR")
+        print("=" * 50)
+
+
         print("""
-
-------------------------------------------------------------
-
-1. Register Account
+1. Register
 
 2. Login
 
 3. Exit
-
-------------------------------------------------------------
-
-        """)
-
+""")
 
 
         choice = input(
-            "Select option: "
-        ).strip()
+            "Choose option: "
+        )
 
-
-
-        # ==========================
-        # REGISTER
-        # ==========================
 
 
         if choice == "1":
 
+            register()
 
-            try:
-
-
-                register()
-
-
-
-            except Exception as error:
-
-
-                print(
-                    "\nRegistration error:"
-                )
-
-                print(error)
-
-
-
-        # ==========================
-        # LOGIN
-        # ==========================
 
 
         elif choice == "2":
 
-
-            try:
-
-
-                user = login()
+            user = login()
 
 
+            if user:
 
-                if user:
+                assessment_menu(user)
 
-
-                    show_dashboard(
-                        user
-                    )
-
-
-
-            except Exception as error:
-
-
-                print(
-                    "\nLogin error:"
-                )
-
-                print(error)
-
-
-
-        # ==========================
-        # EXIT
-        # ==========================
 
 
         elif choice == "3":
 
+            print(
+                "Closing simulator..."
+            )
+
+            break
+
+
+
+        else:
 
             print(
-                "\nThank you for using Cyber Risk Simulator."
+                "Invalid choice."
             )
+
+
+
+
+
+def assessment_menu(user):
+
+
+    while True:
+
+
+        print("\n")
+        print("=" * 50)
+        print("          USER DASHBOARD")
+        print("=" * 50)
+
+
+        print(
+            f"Logged in as: {user['username']}"
+        )
+
+
+        print("""
+1. Start Risk Assessment
+
+2. Logout
+""")
+
+
+        option = input(
+            "Choose option: "
+        )
+
+
+
+        if option == "1":
+
+
+            run_assessment()
+
+
+
+        elif option == "2":
 
 
             break
@@ -154,10 +146,117 @@ def main():
 
         else:
 
-
             print(
-                "\nInvalid selection. Choose 1, 2 or 3."
+                "Invalid option."
             )
+
+
+
+
+
+def run_assessment():
+
+
+    print("\nStarting assessment...")
+
+
+    # Step 1
+    organisation = collect_organisation_details()
+
+
+
+    # Step 2
+    hardware = collect_hardware_inventory()
+
+
+
+    # Step 3
+    software = collect_software_inventory()
+
+
+
+    # Step 4
+    security = ask_security_questions()
+
+
+
+    # Combine information
+
+    assessment = create_assessment_data(
+
+        organisation,
+
+        hardware,
+
+        software,
+
+        security
+
+    )
+
+
+    display_assessment_summary(
+        assessment
+    )
+
+
+    print("\nAnalysing threats...")
+
+
+
+    # Identify ONE highest threat
+
+    threat = identify_main_threat(
+
+        assessment
+
+    )
+
+
+
+    print("\n")
+    print("=" * 50)
+    print("       PRIMARY THREAT IDENTIFIED")
+    print("=" * 50)
+
+
+
+    print(
+        "Threat:",
+        threat["name"]
+    )
+
+
+    print(
+        "Risk:",
+        threat["risk_level"]
+    )
+
+
+    print(
+        "Score:",
+        threat["score"],
+        "%"
+    )
+
+
+    print("\nReasons:")
+
+
+    for reason in threat["reasons"]:
+
+        print(
+            "-",
+            reason
+        )
+
+
+
+    # Start simulation
+
+    run_simulation(
+        threat
+    )
 
 
 

@@ -1,21 +1,23 @@
+"""
+risk_levels.py
+
+Converts risk scores into
+Low, Medium and High categories.
+"""
+
+
 def get_risk_level(score):
 
+    if score >= 75:
 
-    if score >= 80:
-
-        return "Critical"
-
-
-    elif score >= 60:
-
-        return "High"
+        return "HIGH"
 
 
     elif score >= 40:
 
-        return "Medium"
+        return "MEDIUM"
 
 
     else:
 
-        return "Low"
+        return "LOW"

@@ -1,130 +1,91 @@
 """
 models.py
 
-Contains the main data models for the
-Cyber Risk Simulator.
+Data models for the Cyber Risk Simulator.
 """
 
 from dataclasses import dataclass, field
 from typing import Dict
 
 
-
-# ==========================
-# USER MODEL
-# ==========================
+# =====================================================
+# USER
+# =====================================================
 
 @dataclass
 class User:
-    """
-    Represents a system user.
-    """
-
-    user_id: int
-    username: str
-    email: str
-    organisation_id: int
+    user_id: int | None = None
+    username: str = ""
+    email: str = ""
+    password: str = ""
 
 
-
-# ==========================
-# ORGANISATION MODEL
-# ==========================
+# =====================================================
+# ORGANISATION
+# =====================================================
 
 @dataclass
 class Organisation:
-    """
-    Stores organisation information.
-    """
+    organisation_id: int | None = None
 
-    organisation_id: int
+    # Basic Information
+    name: str = ""
+    industry: str = ""
+    employees: int = 0
+    offices: int = 1
+
+    # Hardware Inventory
+    desktops: int = 0
+    laptops: int = 0
+    servers: int = 0
+    routers: int = 0
+    switches: int = 0
+    firewalls: int = 0
+    wireless_access_points: int = 0
+    printers: int = 0
+
+    # Software Inventory
+    operating_system: str = ""
+    microsoft365: bool = False
+    cloud_provider: str = ""
+    sql_database: bool = False
+    public_web_server: bool = False
+
+    # Security Controls
+    mfa_enabled: bool = False
+    antivirus: bool = False
+    firewall_enabled: bool = False
+    vpn: bool = False
+    backup_solution: bool = False
+    backup_tested: bool = False
+    employee_training: bool = False
+    remote_workers: bool = False
+
+
+# =====================================================
+# THREAT
+# =====================================================
+
+@dataclass
+class Threat:
     name: str
-    industry: str
-    employees: int
+    likelihood: int = 0
+    impact: int = 0
+    risk_score: int = 0
+    reasons: list[str] = field(default_factory=list)
 
 
-
-# ==========================
-# ASSESSMENT MODEL
-# ==========================
+# =====================================================
+# ASSESSMENT
+# =====================================================
 
 @dataclass
 class Assessment:
-    """
-    Stores completed risk assessments.
-    """
+    assessment_id: int | None = None
+    organisation_id: int | None = None
 
-    assessment_id: int
-    organisation_id: int
-    date: str
-    score: int
-    risk_level: str
+    overall_score: int = 0
+    overall_risk: str = ""
 
-
-
-# ==========================
-# RESPONSE MODEL
-# ==========================
-
-@dataclass
-class Response:
-    """
-    Stores individual questionnaire answers.
-    """
-
-    question: str
-    answer: str
-
-
-
-# ==========================
-# QUESTIONNAIRE MODEL
-# ==========================
-
-@dataclass
-class Questionnaire:
-    """
-    Stores questionnaire responses.
-    """
-
-    responses: Dict[str, str] = field(
-        default_factory=dict
-    )
-
-
-    def add_response(
-            self,
-            question,
-            answer
-    ):
-
-        self.responses[question] = answer
-
-
-
-    def get_responses(self):
-
-        return self.responses
-
-
-
-# ==========================
-# RISK MODEL
-# ==========================
-
-@dataclass
-class Risk:
-    """
-    Represents a cybersecurity risk.
-    """
-
-    name: str
-    category: str
-    likelihood: int
-    impact: int
-
-
-
-    def score(self):
-
-        return self.likelihood * self.impact
+    threats: Dict[str, Threat] = field(default_factory=dict)
+    

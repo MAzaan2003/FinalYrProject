@@ -1,174 +1,62 @@
 """
 login.py
 
-Handles user login for the Cyber Risk Simulator.
+Handles user authentication.
 """
 
-import hashlib
-from getpass import getpass
-
-from Database.database import get_connection
-
-
-MAX_LOGIN_ATTEMPTS = 3
-
-
-
-def hash_password(password):
-
-    return hashlib.sha256(
-        password.encode()
-    ).hexdigest()
-
-
-
-def enter_password():
-
-    show = input(
-        "Show password? (y/n): "
-    ).lower()
-
-
-
-    if show == "y":
-
-        return input(
-            "Password: "
-        )
-
-
-    else:
-
-        return getpass(
-            "Password: "
-        )
+from Database.database import login_user
 
 
 
 def login():
 
-    print("\n" + "=" * 60)
-    print("                    USER LOGIN")
-    print("=" * 60)
+    print("\n")
+    print("=" * 50)
+    print("              LOGIN")
+    print("=" * 50)
 
 
-
-    connection = get_connection()
-
-    cursor = connection.cursor()
-
+    email = input(
+        "Email: "
+    )
 
 
-    attempts = 0
+    password = input(
+        "Password: "
+    )
 
 
-
-    while attempts < MAX_LOGIN_ATTEMPTS:
-
-
-        email = input(
-            "\nEmail: "
-        ).strip().lower()
+    user = login_user(
+        email,
+        password
+    )
 
 
-
-        password = enter_password()
-
+    if user:
 
 
-        cursor.execute(
-            """
-            SELECT
-                user_id,
-                username,
-                email,
-                organisation_id
-
-            FROM users
-
-            WHERE email = ?
-            AND password = ?
-
-            """,
-
-            (
-
-                email,
-
-                hash_password(password)
-
-            )
+        print(
+            "\nLogin successful!"
         )
 
 
+        return {
 
-        user = cursor.fetchone()
+            "user_id": user[0],
 
+            "username": user[1],
 
+            "email": user[2]
 
-        if user:
-
-
-            connection.close()
-
-
-            print(
-                "\nLogin successful!"
-            )
+        }
 
 
-            print(
-                f"Welcome back {user[1]}!"
-            )
+    else:
 
 
-
-            return {
-
-
-                "user_id": user[0],
-
-                "username": user[1],
-
-                "email": user[2],
-
-                "organisation_id": user[3]
-
-            }
+        print(
+            "\nInvalid email or password."
+        )
 
 
-
-        attempts += 1
-
-
-        remaining = MAX_LOGIN_ATTEMPTS - attempts
-
-
-
-        if remaining > 0:
-
-
-            print(
-                "\nIncorrect email or password."
-            )
-
-
-            print(
-                f"Attempts remaining: {remaining}"
-            )
-
-
-
-        else:
-
-
-            print(
-                "\nToo many failed attempts."
-            )
-
-
-
-    connection.close()
-
-
-    return None
+        return None

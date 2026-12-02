@@ -1,49 +1,43 @@
 """
-Responses.py
+responses.py
 
-Stores and displays questionnaire answers.
+Combines organisation,
+hardware, software and security data.
 """
 
 
-class Responses:
+def create_assessment_data(
+
+        organisation,
+
+        hardware,
+
+        software,
+
+        security):
 
 
-    def __init__(self):
-
-        self.answers = {}
+    assessment = {}
 
 
-
-    def save_answers(self, answers):
-
-        self.answers = answers
-
+    assessment.update(
+        organisation
+    )
 
 
-    def get_answers(self):
-
-        return self.answers
-
-
-
-    def display_answers(self):
+    assessment.update(
+        hardware
+    )
 
 
-        print("\n")
-        print("=" * 50)
-        print("       QUESTIONNAIRE RESPONSES")
-        print("=" * 50)
+    assessment.update(
+        software
+    )
 
 
-        for question, answer in self.answers.items():
+    assessment.update(
+        security
+    )
 
-            symbol = "✓" if answer == "yes" else "✗"
 
-
-            print(
-                f"{symbol} {question}"
-            )
-
-            print(
-                f"Answer: {answer.upper()}\n"
-            )
+    return assessment

@@ -1,61 +1,39 @@
 """
 dashboard.py
 
-Main user dashboard after login.
+Main user dashboard for the Cyber Risk Simulator.
 """
-
-
-from Questionaire.Questions import ask_questions
-
-from Risk_engine.risk_calculator import RiskCalculator
-
-from Reports.report_generator import ReportGenerator
-
-from Simulations.attack_simulator import run_simulator
-
-from Database.database import get_connection
-
-from datetime import datetime
-
-
-
 
 
 def show_dashboard(user):
 
-
     while True:
 
-
-        print("\n" + "=" * 70)
-
-        print("                 CYBER RISK DASHBOARD")
-
-        print("=" * 70)
+        print("\n")
+        print("=" * 60)
+        print("              CYBER RISK DASHBOARD")
+        print("=" * 60)
 
 
         print(
-            f"\nWelcome, {user['username']}"
+            f"Welcome, {user['username']}"
         )
 
 
-        print("""
-------------------------------------------------------------
-1. Start Cyber Risk Assessment
+        print("\n")
 
-2. View Assessment History
+        print("1. Start New Organisation Assessment")
 
-3. Generate Latest Report
+        print("2. View Previous Assessments")
 
-4. Cyber Attack Simulator
+        print("3. View Reports")
 
-5. View Organisation Details
+        print("4. View Profile")
 
-6. Logout
+        print("5. Logout")
 
-------------------------------------------------------------
-        """)
 
+        print("\n")
 
 
         choice = input(
@@ -63,44 +41,37 @@ def show_dashboard(user):
         )
 
 
-
         if choice == "1":
 
+            print(
+                "\nStarting new assessment..."
+            )
 
-            start_assessment(user)
+            # Organisation module will connect here later
 
+            break
 
 
         elif choice == "2":
 
-
-            view_history(user)
-
+            print(
+                "\nAssessment history coming soon..."
+            )
 
 
         elif choice == "3":
 
-
-            generate_report(user)
-
+            print(
+                "\nReports module coming soon..."
+            )
 
 
         elif choice == "4":
 
-
-            run_simulator(user)
-
+            view_profile(user)
 
 
         elif choice == "5":
-
-
-            view_organisation(user)
-
-
-
-        elif choice == "6":
-
 
             print(
                 "\nLogging out..."
@@ -109,9 +80,7 @@ def show_dashboard(user):
             break
 
 
-
         else:
-
 
             print(
                 "\nInvalid option."
@@ -119,404 +88,21 @@ def show_dashboard(user):
 
 
 
+def view_profile(user):
 
-
-def start_assessment(user):
-
-
-    print(
-        "\nStarting Cyber Risk Assessment...\n"
-    )
-
-
-    answers = ask_questions()
-
-
-
-    calculator = RiskCalculator(
-        answers
-    )
-
-
-
-    calculator.calculate_score()
-
-
-
-    result = calculator.get_results()
-
-
-
-    print("\n" + "=" * 70)
-
-    print("                 ASSESSMENT RESULT")
-
-    print("=" * 70)
-
+    print("\n")
+    print("=" * 40)
+    print("             USER PROFILE")
+    print("=" * 40)
 
 
     print(
-        f"\nRisk Score: {result['score']}%"
+        "Username:",
+        user["username"]
     )
 
 
     print(
-        f"Risk Level: {result['level']}"
+        "Email:",
+        user["email"]
     )
-
-
-    print(
-        f"Security Maturity: {result['maturity']}"
-    )
-
-
-
-    print("\nRecommendations")
-
-    print("-" * 50)
-
-
-
-    if result["recommendations"]:
-
-
-        for item in result["recommendations"]:
-
-
-            print(
-                "- " + item
-            )
-
-
-    else:
-
-
-        print(
-            "No recommendations required."
-        )
-
-
-
-    save_assessment(
-        user,
-        result,
-        answers
-    )
-
-
-
-    print(
-        "\nAssessment saved successfully."
-    )
-
-
-
-
-
-def save_assessment(user, result, answers):
-
-
-    connection = get_connection()
-
-    cursor = connection.cursor()
-
-
-
-    cursor.execute(
-        """
-        INSERT INTO assessments
-        (
-            organisation_id,
-            completed_by,
-            date,
-            score,
-            level,
-            maturity
-        )
-
-        VALUES (?, ?, ?, ?, ?, ?)
-
-        """,
-
-        (
-
-            user["organisation_id"],
-
-            user["user_id"],
-
-            datetime.now().strftime(
-                "%d/%m/%Y %H:%M"
-            ),
-
-            result["score"],
-
-            result["level"],
-
-            result["maturity"]
-
-        )
-    )
-
-
-
-    assessment_id = cursor.lastrowid
-
-
-
-    for question, answer in answers.items():
-
-
-        cursor.execute(
-            """
-            INSERT INTO responses
-            (
-                assessment_id,
-                question,
-                answer
-            )
-
-            VALUES (?, ?, ?)
-
-            """,
-
-            (
-
-                assessment_id,
-
-                question,
-
-                answer
-
-            )
-        )
-
-
-
-    connection.commit()
-
-    connection.close()
-
-
-
-
-
-def generate_report(user):
-
-
-    connection = get_connection()
-
-    cursor = connection.cursor()
-
-
-
-    cursor.execute(
-        """
-        SELECT
-
-            score,
-            level,
-            maturity
-
-        FROM assessments
-
-        WHERE organisation_id = ?
-
-        ORDER BY assessment_id DESC
-
-        LIMIT 1
-
-        """,
-
-        (
-            user["organisation_id"],
-        )
-    )
-
-
-
-    result = cursor.fetchone()
-
-
-
-    if not result:
-
-
-        print(
-            "\nNo assessment available."
-        )
-
-        connection.close()
-
-        return
-
-
-
-    print(
-        "\nLatest assessment found."
-    )
-
-    print(
-        "Report generation ready."
-    )
-
-
-    connection.close()
-
-
-
-
-
-def view_history(user):
-
-
-    connection = get_connection()
-
-    cursor = connection.cursor()
-
-
-
-    cursor.execute(
-        """
-        SELECT
-
-            date,
-            score,
-            level
-
-        FROM assessments
-
-        WHERE organisation_id = ?
-
-        ORDER BY assessment_id DESC
-
-        """,
-
-        (
-            user["organisation_id"],
-        )
-    )
-
-
-
-    history = cursor.fetchall()
-
-
-    connection.close()
-
-
-
-    print("\n" + "=" * 60)
-
-    print("              ASSESSMENT HISTORY")
-
-    print("=" * 60)
-
-
-
-    if not history:
-
-
-        print(
-            "No assessments found."
-        )
-
-
-    else:
-
-
-        for item in history:
-
-
-            print(
-                f"\nDate: {item[0]}"
-            )
-
-
-            print(
-                f"Score: {item[1]}%"
-            )
-
-
-            print(
-                f"Risk Level: {item[2]}"
-            )
-
-
-            print(
-                "-" * 40
-            )
-
-
-
-
-
-def view_organisation(user):
-
-
-    connection = get_connection()
-
-    cursor = connection.cursor()
-
-
-
-    cursor.execute(
-        """
-        SELECT
-
-            name,
-            industry,
-            employees
-
-        FROM organisations
-
-        WHERE organisation_id = ?
-
-        """,
-
-        (
-            user["organisation_id"],
-        )
-    )
-
-
-
-    organisation = cursor.fetchone()
-
-
-
-    connection.close()
-
-
-
-    print("\n" + "=" * 60)
-
-    print("              ORGANISATION DETAILS")
-
-    print("=" * 60)
-
-
-
-    if organisation:
-
-
-        print(
-            f"\nName: {organisation[0]}"
-        )
-
-
-        print(
-            f"Industry: {organisation[1]}"
-        )
-
-
-        print(
-            f"Employees: {organisation[2]}"
-        )
-
-
-    else:
-
-
-        print(
-            "Organisation not found."
-        )

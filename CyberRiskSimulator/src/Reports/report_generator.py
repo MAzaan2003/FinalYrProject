@@ -4,242 +4,257 @@ report_generator.py
 Creates cybersecurity assessment reports.
 """
 
+
 from datetime import datetime
-import os
 
 
-class ReportGenerator:
+
+def generate_report(
+
+        organisation,
+
+        threat,
+
+        filename="Cyber_Risk_Report.txt"
+
+):
 
 
-    def generate_report(
-            self,
-            user,
-            organisation,
-            answers,
-            risk
-    ):
+    """
+    Generates a text-based cyber risk report.
+    """
 
 
-        report_date = datetime.now().strftime(
-            "%d %B %Y %H:%M"
+    report = ""
+
+
+    report += "=" * 70 + "\n"
+
+    report += "          CYBER RISK ASSESSMENT REPORT\n"
+
+    report += "=" * 70 + "\n\n"
+
+
+
+    # Date
+
+    report += "Assessment Date:\n"
+
+    report += str(
+        datetime.now()
+    )
+
+    report += "\n\n"
+
+
+
+    # Organisation
+
+    report += "-" * 70 + "\n"
+
+    report += "ORGANISATION INFORMATION\n"
+
+    report += "-" * 70 + "\n\n"
+
+
+    report += f"Organisation: {organisation.get('name')}\n"
+
+    report += f"Industry: {organisation.get('industry')}\n"
+
+    report += f"Employees: {organisation.get('employees')}\n"
+
+    report += f"Offices: {organisation.get('offices')}\n\n"
+
+
+
+    # Technology
+
+    report += "-" * 70 + "\n"
+
+    report += "TECHNOLOGY PROFILE\n"
+
+    report += "-" * 70 + "\n\n"
+
+
+    report += f"Laptops: {organisation.get('laptops')}\n"
+
+    report += f"Desktops: {organisation.get('desktops')}\n"
+
+    report += f"Servers: {organisation.get('servers')}\n"
+
+    report += f"Operating System: {organisation.get('operating_system')}\n"
+
+    report += f"Cloud Services: {organisation.get('cloud_provider')}\n\n"
+
+
+
+    # Threat
+
+    report += "-" * 70 + "\n"
+
+    report += "PRIMARY THREAT IDENTIFIED\n"
+
+    report += "-" * 70 + "\n\n"
+
+
+    report += f"Threat: {threat['name']}\n"
+
+    report += f"Risk Level: {threat['risk_level']}\n"
+
+    report += f"Risk Score: {threat['score']}%\n\n"
+
+
+
+    report += "Reasons:\n"
+
+
+    for reason in threat["reasons"]:
+
+        report += f"- {reason}\n"
+
+
+
+    report += "\n"
+
+
+
+    # Recommendations
+
+    report += "-" * 70 + "\n"
+
+    report += "SECURITY RECOMMENDATIONS\n"
+
+    report += "-" * 70 + "\n\n"
+
+
+    recommendations = get_recommendations(
+
+        threat["name"]
+
+    )
+
+
+    for item in recommendations:
+
+        report += f"- {item}\n"
+
+
+
+    report += "\n"
+
+    report += "=" * 70 + "\n"
+
+    report += "END OF REPORT\n"
+
+    report += "=" * 70
+
+
+
+    # Save file
+
+    with open(
+
+        filename,
+
+        "w",
+
+        encoding="utf-8"
+
+    ) as file:
+
+
+        file.write(
+            report
         )
 
 
-        filename = (
-            f"Cyber_Risk_Report_{user['username']}.txt"
-        )
 
+    return filename
 
-        reports_folder = "Reports/generated_reports"
 
 
-        os.makedirs(
-            reports_folder,
-            exist_ok=True
-        )
 
 
-        filepath = os.path.join(
-            reports_folder,
-            filename
-        )
+def get_recommendations(threat):
 
 
-        with open(
-            filepath,
-            "w",
-            encoding="utf-8"
-        ) as file:
+    """
+    Returns security recommendations
+    based on identified threat.
+    """
 
 
-            file.write(
-                "=" * 70
-                + "\n"
-            )
+    if threat == "Phishing Attack":
 
-            file.write(
-                "              CYBER RISK SIMULATOR REPORT\n"
-            )
 
-            file.write(
-                "=" * 70
-                + "\n\n"
-            )
+        return [
 
+            "Enable Multi-Factor Authentication",
 
+            "Provide employee phishing awareness training",
 
-            file.write(
-                f"Assessment Date: {report_date}\n"
-            )
+            "Use email filtering systems",
 
+            "Monitor suspicious login attempts"
 
-            file.write(
-                f"User: {user['username']}\n\n"
-            )
+        ]
 
 
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+    elif threat == "Ransomware":
 
-            file.write(
-                "ORGANISATION DETAILS\n"
-            )
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+        return [
 
+            "Test backups regularly",
 
+            "Patch operating systems",
 
-            file.write(
-                f"Organisation: {organisation.name}\n"
-            )
+            "Use endpoint protection",
 
+            "Segment critical systems"
 
-            file.write(
-                f"Industry: {organisation.industry}\n"
-            )
+        ]
 
 
-            file.write(
-                f"Employees: {organisation.employees}\n\n"
-            )
 
+    elif threat == "SQL Injection":
 
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+        return [
 
-            file.write(
-                "CYBERSECURITY ASSESSMENT RESULT\n"
-            )
+            "Use prepared SQL statements",
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+            "Validate user input",
 
+            "Perform penetration testing",
 
+            "Restrict database permissions"
 
-            file.write(
-                f"Risk Score: {risk['score']}%\n"
-            )
+        ]
 
 
-            file.write(
-                f"Risk Level: {risk['level']}\n"
-            )
 
+    elif threat == "Insider Threat":
 
-            file.write(
-                f"Security Maturity: {risk['maturity']}\n\n"
-            )
 
+        return [
 
+            "Apply least privilege access",
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+            "Monitor user activity",
 
-            file.write(
-                "QUESTIONNAIRE RESPONSES\n"
-            )
+            "Review account permissions"
 
-            file.write(
-                "-" * 70
-                + "\n"
-            )
+        ]
 
 
 
-            for question, answer in answers.items():
+    else:
 
 
-                file.write(
-                    f"\nQuestion: {question}\n"
-                )
+        return [
 
+            "Perform regular security assessments"
 
-                file.write(
-                    f"Answer: {answer.upper()}\n"
-                )
-
-
-
-            file.write(
-                "\n\n"
-            )
-
-
-            file.write(
-                "-" * 70
-                + "\n"
-            )
-
-            file.write(
-                "RECOMMENDATIONS\n"
-            )
-
-            file.write(
-                "-" * 70
-                + "\n"
-            )
-
-
-
-            if risk["recommendations"]:
-
-
-                for number, item in enumerate(
-                    risk["recommendations"],
-                    start=1
-                ):
-
-                    file.write(
-                        f"{number}. {item}\n"
-                    )
-
-
-            else:
-
-
-                file.write(
-                    "No recommendations required.\n"
-                )
-
-
-
-            file.write(
-                "\n"
-                + "=" * 70
-                + "\n"
-            )
-
-
-            file.write(
-                "Assessment Completed Successfully\n"
-            )
-
-
-            file.write(
-                "=" * 70
-                + "\n"
-            )
-
-
-
-        print("\nReport generated successfully.")
-
-        print(
-            f"Saved location: {filepath}"
-        )
-
-
-        return filepath
+        ]

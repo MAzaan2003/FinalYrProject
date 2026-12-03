@@ -11,22 +11,22 @@ from Authentication.register import register
 
 from Authentication.login import login
 
-from Organisation.organisation import collect_organisation_details
+from Organisation.Organisation import collect_organisation_details
 
 from Organisation.hardware_inventory import collect_hardware_inventory
 
 from Organisation.software_inventory import collect_software_inventory
 
-from Questionnaire.security_questions import ask_security_questions
+from Questionaire.secuirty_questions import ask_security_questions
 
-from Questionnaire.responses import (
+from Questionaire.Responses import (
     create_assessment_data,
     display_assessment_summary
 )
 
 from Risk_engine.threat_identifier import identify_main_threat
 
-from Simulations.simulator import run_simulation
+from Simulations.attack_simulator import run_simulation
 
 
 

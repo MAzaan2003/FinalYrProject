@@ -51,3 +51,4 @@ customer records.
     print("- Perform regular vulnerability assessments")
     print("- Apply least-privilege access to database accounts")
     print("- Keep web applications and databases patched")
+    
